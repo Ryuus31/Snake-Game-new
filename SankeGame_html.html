@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐍 Rắn Săn Mồi - Lịch Sử Đông Nam Á</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            display: flex;
+            gap: 30px;
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            padding: 30px;
+        }
+
+        /* Phần bên trái - Game */
+        .game-section {
+            flex: 2;
+            position: relative;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .game-title {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(90deg, #22c55e, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1px;
+        }
+
+        .game-subtitle {
+            font-size: 18px;
+            color: #94a3b8;
+            margin-top: 5px;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 25px;
+            background: rgba(15, 23, 42, 0.7);
+            padding: 15px 25px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 25px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #22c55e;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .lives {
+            display: flex;
+            gap: 10px;
+        }
+
+        .life {
+            font-size: 24px;
+            color: #ef4444;
+            transition: all 0.3s;
+        }
+
+        .life.lost {
+            color: #475569;
+            opacity: 0.5;
+        }
+
+        #gameCanvas {
+            background: #0f172a;
+            border-radius: 16px;
+            border: 2px solid rgba(34, 197, 94, 0.3);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            display: block;
+            margin: 0 auto;
+        }
+
+        /* Phần bên phải - Hướng dẫn & Thông tin */
+        .info-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .info-card {
+            background: rgba(15, 23, 42, 0.7);
+            border-radius: 18px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .info-card h2 {
+            font-size: 22px;
+            margin-bottom: 20px;
+            color: #3b82f6;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-card h2 i {
+            color: #22c55e;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .control-item {
+            background: rgba(30, 41, 59, 0.8);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s;
+        }
+
+        .control-item:hover {
+            border-color: #22c55e;
+            transform: translateY(-3px);
+        }
+
+        .key {
+            display: inline-block;
+            background: linear-gradient(135deg, #1e293b, #334155);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 18px;
+            margin-bottom: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .rule-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 15px 0;
+            padding: 12px;
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 12px;
+        }
+
+        .rule-icon {
+            font-size: 22px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            flex-shrink: 0;
+        }
+
+        .rule-icon.correct {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+        }
+
+        .rule-icon.wrong {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .rule-icon.goal {
+            background: rgba(249, 115, 22, 0.2);
+            color: #f97316;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 20px;
+            font-weight: 700;
+            border-radius: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+            width: 100%;
+            transition: all 0.3s;
+            box-shadow: 0 8px 20px rgba(34, 197, 94, 0.3);
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(34, 197, 94, 0.4);
+        }
+
+        .start-btn:active {
+            transform: translateY(0);
+        }
+
+        .start-btn i {
+            font-size: 24px;
+        }
+
+        /* Cửa sổ câu hỏi */
+        .question-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .question-modal.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .question-box {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            padding: 40px;
+            border-radius: 24px;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            max-width: 700px;
+            width: 90%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .question-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, #22c55e, #3b82f6);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .question-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #22c55e;
+        }
+
+        .question-counter {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .question-text {
+            font-size: 22px;
+            line-height: 1.5;
+            margin-bottom: 35px;
+            color: #e2e8f0;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .option-btn {
+            background: rgba(30, 41, 59, 0.8);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 14px;
+            font-size: 18px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-btn:hover {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: #3b82f6;
+            transform: translateY(-2px);
+        }
+
+        .option-btn.correct {
+            background: rgba(34, 197, 94, 0.2);
+            border-color: #22c55e;
+            color: #22c55e;
+        }
+
+        .option-btn.wrong {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+
+        .option-letter {
+            font-weight: 800;
+            margin-right: 15px;
+            color: #94a3b8;
+        }
+
+        .option-btn.correct .option-letter {
+            color: #22c55e;
+        }
+
+        .option-btn.wrong .option-letter {
+            color: #ef4444;
+        }
+
+        /* Màn hình kết thúc */
+        .game-over-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.98);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1001;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .game-over-modal.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .game-over-box {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            padding: 50px;
+            border-radius: 28px;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-over-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: linear-gradient(90deg, #ef4444, #f97316);
+        }
+
+        .game-over-title {
+            font-size: 42px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, #ef4444, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .result-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .result-stat {
+            background: rgba(30, 41, 59, 0.8);
+            padding: 25px;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .result-value {
+            font-size: 36px;
+            font-weight: 800;
+            color: #22c55e;
+            display: block;
+        }
+
+        .result-label {
+            font-size: 16px;
+            color: #94a3b8;
+            margin-top: 8px;
+        }
+
+        .encouragement {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 30px 0;
+            padding: 20px;
+            border-radius: 16px;
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #22c55e;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            font-size: 22px;
+            font-weight: 700;
+            border-radius: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px auto 0;
+            transition: all 0.3s;
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4);
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(59, 130, 246, 0.5);
+        }
+
+        /* Điều khiển trên mobile */
+        .mobile-controls {
+            display: none;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.7);
+            border-radius: 20px;
+        }
+
+        .mobile-btn {
+            background: rgba(59, 130, 246, 0.3);
+            border: 2px solid rgba(59, 130, 246, 0.5);
+            color: white;
+            font-size: 28px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .mobile-btn.up {
+            grid-column: 2;
+            grid-row: 1;
+        }
+
+        .mobile-btn.left {
+            grid-column: 1;
+            grid-row: 2;
+        }
+
+        .mobile-btn.right {
+            grid-column: 3;
+            grid-row: 2;
+        }
+
+        .mobile-btn.down {
+            grid-column: 2;
+            grid-row: 2;
+        }
+
+        /* Responsive */
+        @media (max-width: 1100px) {
+            .game-container {
+                flex-direction: column;
+                padding: 20px;
+            }
+            
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .mobile-controls {
+                display: grid;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .game-title {
+                font-size: 24px;
+            }
+            
+            .stats-bar {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .result-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .question-box, .game-over-box {
+                padding: 25px;
+            }
+        }
+
+        /* Animation */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Phần bên trái - Game -->
+        <div class="game-section">
+            <div class="game-header">
+                <div>
+                    <h1 class="game-title">🐍 RẮN SĂN MỒI</h1>
+                    <div class="game-subtitle">Lịch Sử Đông Nam Á • Thế kỷ X - XVI</div>
+                </div>
+                <div class="lives" id="livesContainer">
+                    <div class="life">🥺</div>
+                    <div class="life">🥺</div>
+                    <div class="life">🥺</div>
+                </div>
+            </div>
+            
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span class="stat-value" id="score">0</span>
+                    <span class="stat-label">Điểm</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="correctCount">0</span>
+                    <span class="stat-label">Câu đúng</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="snakeLength">3</span>
+                    <span class="stat-label">Độ dài rắn</span>
+                </div>
+            </div>
+            
+            <canvas id="gameCanvas" width="600" height="600"></canvas>
+            
+            <!-- Điều khiển trên mobile -->
+            <div class="mobile-controls">
+                <div class="mobile-btn up" data-direction="up">↑</div>
+                <div class="mobile-btn left" data-direction="left">←</div>
+                <div class="mobile-btn right" data-direction="right">→</div>
+                <div class="mobile-btn down" data-direction="down">↓</div>
+            </div>
+        </div>
+        
+        <!-- Phần bên phải - Hướng dẫn & Thông tin -->
+        <div class="info-section">
+            <div class="info-card">
+                <h2><i class="fas fa-gamepad"></i> CÁCH CHƠI</h2>
+                
+                <div class="rule-item">
+                    <div class="rule-icon correct">
+                        <i class="fas fa-apple-alt"></i>
+                    </div>
+                    <div>
+                        <strong>Ăn táo để trả lời câu hỏi</strong>
+                        <p style="color: #94a3b8; font-size: 14px; margin-top: 5px;">Mỗi quả táo = 1 câu hỏi lịch sử</p>
+                    </div>
+                </div>
+                
+                <div class="rule-item">
+                    <div class="rule-icon correct">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div>
+                        <strong>Trả lời đúng</strong>
+                        <p style="color: #94a3b8; font-size: 14px; margin-top: 5px;">Rắn dài thêm + nhận điểm thưởng</p>
+                    </div>
+                </div>
+                
+                <div class="rule-item">
+                    <div class="rule-icon wrong">
+                        <i class="fas fa-times-circle"></i>
+                    </div>
+                    <div>
+                        <strong>Trả lời sai</strong>
+                        <p style="color: #94a3b8; font-size: 14px; margin-top: 5px;">Mất 1 mạng (tổng 3 mạng)</p>
+                    </div>
+                </div>
+                
+                <div class="rule-item">
+                    <div class="rule-icon goal">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div>
+                        <strong>Chiến thắng</strong>
+                        <p style="color: #94a3b8; font-size: 14px; margin-top: 5px;">Trả lời đúng 10 câu để thắng!</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-card">
+                <h2><i class="fas fa-keyboard"></i> ĐIỀU KHIỂN</h2>
+                
+                <div class="controls-grid">
+                    <div class="control-item">
+                        <div class="key">↑</div>
+                        <div>LÊN</div>
+                    </div>
+                    <div class="control-item">
+                        <div class="key">↓</div>
+                        <div>XUỐNG</div>
+                    </div>
+                    <div class="control-item">
+                        <div class="key">←</div>
+                        <div>TRÁI</div>
+                    </div>
+                    <div class="control-item">
+                        <div class="key">→</div>
+                        <div>PHẢI</div>
+                    </div>
+                </div>
+                
+                <p style="margin-top: 20px; color: #94a3b8; font-size: 14px; text-align: center;">
+                    Hoặc sử dụng nút điều khiển trên màn hình (cho thiết bị di động)
+                </p>
+            </div>
+            
+            <button class="start-btn" id="startBtn">
+                <i class="fas fa-play-circle"></i> BẮT ĐẦU CHƠI
+            </button>
+        </div>
+    </div>
+    
+    <!-- Cửa sổ câu hỏi -->
+    <div class="question-modal" id="questionModal">
+        <div class="question-box fade-in">
+            <div class="question-header">
+                <div class="question-title">ĐỀ</div>
+                <div class="question-counter" id="questionCounter">Câu hỏi 1/10</div>
+            </div>
+            
+            <div class="question-text" id="questionText">
+                Nhà nước Đại Việt độc lập, thống nhất được hình thành vào thời gian nào?
+            </div>
+            
+            <div class="options-grid" id="optionsContainer">
+                <!-- Options sẽ được thêm bằng JavaScript -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Màn hình kết thúc -->
+    <div class="game-over-modal" id="gameOverModal">
+        <div class="game-over-box fade-in">
+            <h1 class="game-over-title" id="gameOverTitle">CẦN ÔN TẬP THÊM!</h1>
+            
+            <div class="result-stats">
+                <div class="result-stat">
+                    <span class="result-value" id="finalScore">0</span>
+                    <span class="result-label">Điểm số</span>
+                </div>
+                <div class="result-stat">
+                    <span class="result-value" id="finalCorrect">0/10</span>
+                    <span class="result-label">Câu đúng</span>
+                </div>
+                <div class="result-stat">
+                    <span class="result-value" id="finalLength">3</span>
+                    <span class="result-label">Độ dài rắn</span>
+                </div>
+                <div class="result-stat">
+                    <span class="result-value" id="remainingLives">0</span>
+                    <span class="result-label">Mạng còn lại</span>
+                </div>
+            </div>
+            
+            <div class="encouragement" id="encouragementText">
+                Cố gắng hơn nữa nhé!
+            </div>
+            
+            <button class="restart-btn" id="restartBtn">
+                <i class="fas fa-redo"></i> CHƠI LẠI
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ========== CẤU HÌNH GAME ==========
+        const CELL_SIZE = 20;
+        const GAME_WIDTH = 600;
+        const GAME_HEIGHT = 600;
+        const INITIAL_SNAKE_LENGTH = 3;
+        const MAX_LIVES = 3;
+        
+        // Màu sắc
+        const COLORS = {
+            snakeHead: '#22c55e',
+            snakeBody: '#16a34a',
+            food: '#ef4444',
+            background: '#0f172a',
+            grid: 'rgba(255, 255, 255, 0.05)'
+        };
+        
+        // ========== DỮ LIỆU CÂU HỎI ==========
+        const QUESTIONS = [
+            {
+                question: "Nhà nước Đại Việt độc lập, thống nhất được hình thành vào thời gian nào?",
+                options: ["A. Đầu thế kỉ IX", "B. Thế kỉ X", "C. Thế kỉ XIII", "D. Đầu thế kỉ XV"],
+                correct: 1,
+                explanation: "Theo tài liệu: 'Thế kỉ X, lịch sử khu vực mở đầu với nhà nước Đại Việt độc lập thống nhất'"
+            },
+            {
+                question: "Sự kiện nào là mốc quan trọng của thế kỷ XIII đối với Đại Việt?",
+                options: ["A. Thành lập nhà nước Đại Việt", "B. Đánh bại quân Mông - Nguyên", 
+                         "C. Tiếp xúc với thương nhân Bồ Đào Nha", "D. Trở thành trung tâm thương mại biển"],
+                correct: 1,
+                explanation: "Tài liệu nêu rõ: 'Thế kỉ XIII... Đại Việt đánh bại quân Mông‑Nguyên'"
+            },
+            {
+                question: "Vương quốc Malacca phát triển thịnh vượng nhờ lĩnh vực chính nào?",
+                options: ["A. Nông nghiệp lúa nước", "B. Khai thác khoáng sản", 
+                         "C. Thương mại biển", "D. Sản xuất thủ công nghiệp"],
+                correct: 2,
+                explanation: "Tài liệu chỉ ra Malacca 'trở thành trung tâm thương mại phát triển thịnh vượng'"
+            },
+            {
+                question: "Các vương quốc Chân Lạp, Pa-gan, Sri Vi-giay-a bước vào thời kỳ thống nhất và phát triển trong giai đoạn nào?",
+                options: ["A. Trước thế kỷ X", "B. Thế kỉ X", "C. Thế kỉ XIII", "D. Đầu thế kỉ XV"],
+                correct: 0,
+                explanation: "'Trước đó' là trước thế kỷ X - mốc mở đầu bằng nhà nước Đại Việt"
+            },
+            {
+                question: "Quốc gia nào sau đây KHÔNG phải là 'các quốc gia nói tiếng Thái' xuất hiện ở lưu vực sông Mê Nam vào thế kỷ XIII?",
+                options: ["A. Sukhothai", "B. Ayutthaya", "C. Majapahit", "D. Cả A và B"],
+                correct: 2,
+                explanation: "Majapahit là vương quốc ở khu vực In-đô-nê-xí-a, không phải quốc gia nói tiếng Thái"
+            },
+            {
+                question: "Vương quốc Majapahit có đặc điểm nổi bật gì?",
+                options: ["A. Là trung tâm Phật giáo lớn", "B. Thống nhất phần lớn khu vực In-đô-nê-xí-a",
+                         "C. Bị Bồ Đào Nha xâm lược năm 1511", "D. Được thành lập trên cơ sở phân liệt từ Chân Lạp"],
+                correct: 1,
+                explanation: "Tài liệu viết: 'vương quốc Majapahit... thống nhất phần lớn đảo thuộc In‑đô‑nê‑xí‑a ngày nay.'"
+            },
+            {
+                question: "Sự kiện nào đánh dấu sự suy yếu của Vương quốc Malacca?",
+                options: ["A. Sự xuất hiện của các quốc gia nói tiếng Thái", "B. Cuộc xâm lược của quân Mông - Nguyên",
+                         "C. Sự xâm lược của Bồ Đào Nha năm 1511", "D. Sự thống nhất của vương quốc Majapahit"],
+                correct: 2,
+                explanation: "Tài liệu ghi rõ Malacca 'bị Bồ Đào Nha xâm lược năm 1511'"
+            },
+            {
+                question: "Dựa vào tài liệu, có thể rút ra nhận xét chung nào về sự phát triển của khu vực Đông Nam Á từ nửa sau thế kỉ X đến nửa đầu thế kỉ XVI?",
+                options: ["A. Chỉ có các quốc gia nông nghiệp phát triển", "B. Chỉ có các quốc gia thương mại biển phát triển",
+                         "C. Khu vực phát triển thịnh vượng với sự đa dạng về mô hình", "D. Khu vực rơi vào tình trạng chia cắt và xung đột liên miên"],
+                correct: 2,
+                explanation: "Câu kết tài liệu khái quát về sự phát triển đa dạng cả nông nghiệp và thương mại biển"
+            },
+            {
+                question: "Mối quan hệ nào sau đây được thể hiện GIÁN TIẾP trong tài liệu về quá trình hình thành Vương quốc Malacca?",
+                options: ["A. Tiếp thu văn hóa Ấn Độ", "B. Ảnh hưởng từ sự phân liệt của Majapahit",
+                         "C. Xung đột với các quốc gia nói tiếng Thái", "D. Chịu sự cai trị của Đại Việt"],
+                correct: 1,
+                explanation: "Malacca 'được thành lập trên cơ sở phân liệt từ Majapahit'"
+            },
+            {
+                question: "Trật tự hình thành của các vương quốc: (1) Majapahit (2) Malacca (3) Sukhothai & Ayutthaya?",
+                options: ["A. (1) - (2) - (3)", "B. (3) - (1) - (2)", "C. (2) - (3) - (1)", "D. (1) - (3) - (2)"],
+                correct: 1,
+                explanation: "Sukhothai & Ayutthaya (XIII) → Majapahit (XIII) → Malacca (đầu XV)"
+            }
+        ];
+        
+        // ========== BIẾN GAME ==========
+        let canvas, ctx;
+        let snake = [];
+        let food = { x: 0, y: 0 };
+        let direction = { x: CELL_SIZE, y: 0 };
+        let nextDirection = { x: CELL_SIZE, y: 0 };
+        let gameSpeed = 10;
+        let score = 0;
+        let correctAnswers = 0;
+        let lives = MAX_LIVES;
+        let currentQuestionIndex = 0;
+        let gameActive = false;
+        let gameLoopId = null;
+        
+        // ========== KHỞI TẠO GAME ==========
+        function init() {
+            canvas = document.getElementById('gameCanvas');
+            ctx = canvas.getContext('2d');
+            
+            // Thiết lập sự kiện
+            document.addEventListener('keydown', handleKeyPress);
+            document.getElementById('startBtn').addEventListener('click', startGame);
+            document.getElementById('restartBtn').addEventListener('click', restartGame);
+            
+            // Thiết lập điều khiển trên mobile
+            document.querySelectorAll('.mobile-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const dir = this.getAttribute('data-direction');
+                    handleMobileControl(dir);
+                });
+                
+                // Hiệu ứng khi chạm
+                btn.addEventListener('touchstart', function() {
+                    this.classList.add('pulse');
+                });
+                
+                btn.addEventListener('touchend', function() {
+                    this.classList.remove('pulse');
+                });
+            });
+            
+            // Vẽ màn hình bắt đầu
+            drawStartScreen();
+        }
+        
+        // ========== HÀM VẼ ==========
+        function drawStartScreen() {
+            // Nền
+            ctx.fillStyle = COLORS.background;
+            ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+            
+            // Vẽ lưới
+            drawGrid();
+            
+            // Tiêu đề
+            ctx.fillStyle = '#22c55e';
+            ctx.font = 'bold 48px "Segoe UI"';
+            ctx.textAlign = 'center';
+            ctx.fillText('🐍', GAME_WIDTH/2, GAME_HEIGHT/2 - 80);
+            
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = 'bold 36px "Segoe UI"';
+            ctx.fillText('RẮN SĂN MỒI', GAME_WIDTH/2, GAME_HEIGHT/2 - 20);
+            
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '20px "Segoe UI"';
+            ctx.fillText('Lịch Sử Đông Nam Á', GAME_WIDTH/2, GAME_HEIGHT/2 + 20);
+            ctx.fillText('Thế kỷ X - XVI', GAME_WIDTH/2, GAME_HEIGHT/2 + 50);
+            
+            // Hướng dẫn
+            ctx.fillStyle = '#3b82f6';
+            ctx.font = 'bold 24px "Segoe UI"';
+            ctx.fillText('Nhấn "BẮT ĐẦU CHƠI"', GAME_WIDTH/2, GAME_HEIGHT/2 + 120);
+        }
+        
+        function drawGrid() {
+            ctx.strokeStyle = COLORS.grid;
+            ctx.lineWidth = 1;
+            
+            // Vẽ đường kẻ dọc
+            for (let x = 0; x <= GAME_WIDTH; x += CELL_SIZE) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, GAME_HEIGHT);
+                ctx.stroke();
+            }
+            
+            // Vẽ đường kẻ ngang
+            for (let y = 0; y <= GAME_HEIGHT; y += CELL_SIZE) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(GAME_WIDTH, y);
+                ctx.stroke();
+            }
+        }
+        
+        function draw() {
+            // Xóa canvas
+            ctx.fillStyle = COLORS.background;
+            ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+            
+            // Vẽ lưới
+            drawGrid();
+            
+            // Vẽ rắn
+            for (let i = 0; i < snake.length; i++) {
+                const segment = snake[i];
+                
+                // Màu sắc khác nhau cho đầu và thân
+                if (i === 0) {
+                    // Đầu rắn
+                    ctx.fillStyle = COLORS.snakeHead;
+                    ctx.fillRect(segment.x, segment.y, CELL_SIZE, CELL_SIZE);
+                    
+                    // Vẽ mắt
+                    ctx.fillStyle = '#0f172a';
+                    const eyeSize = CELL_SIZE / 5;
+                    ctx.fillRect(segment.x + CELL_SIZE/3, segment.y + CELL_SIZE/3, eyeSize, eyeSize);
+                    ctx.fillRect(segment.x + 2*CELL_SIZE/3 - eyeSize, segment.y + CELL_SIZE/3, eyeSize, eyeSize);
+                } else {
+                    // Thân rắn
+                    ctx.fillStyle = COLORS.snakeBody;
+                    ctx.fillRect(segment.x, segment.y, CELL_SIZE, CELL_SIZE);
+                    
+                    // Hiệu ứng cho thân
+                    ctx.fillStyle = 'rgba(34, 197, 94, 0.3)';
+                    ctx.fillRect(segment.x + 2, segment.y + 2, CELL_SIZE - 4, CELL_SIZE - 4);
+                }
+            }
+            
+            // Vẽ thức ăn (quả táo)
+            drawFood();
+        }
+        
+        function drawFood() {
+            // Thân táo
+            ctx.fillStyle = COLORS.food;
+            ctx.beginPath();
+            ctx.arc(
+                food.x + CELL_SIZE/2,
+                food.y + CELL_SIZE/2,
+                CELL_SIZE/2 - 2,
+                0,
+                Math.PI * 2
+            );
+            ctx.fill();
+            
+            // Cuống táo
+            ctx.fillStyle = '#8b4513';
+            ctx.fillRect(food.x + CELL_SIZE/2 - 2, food.y + 3, 4, 6);
+            
+            // Lá táo
+            ctx.fillStyle = '#22c55e';
+            ctx.beginPath();
+            ctx.ellipse(
+                food.x + CELL_SIZE/2 + 5,
+                food.y + 6,
+                4,
+                3,
+                Math.PI/4,
+                0,
+                Math.PI * 2
+            );
+            ctx.fill();
+            
+            // Hiệu ứng sáng
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.beginPath();
+            ctx.arc(
+                food.x + CELL_SIZE/2 - 3,
+                food.y + CELL_SIZE/2 - 3,
+                3,
+                0,
+                Math.PI * 2
+            );
+            ctx.fill();
+        }
+        
+        // ========== LOGIC GAME ==========
+        function resetGame() {
+            snake = [];
+            // Tạo rắn ban đầu ở giữa màn hình
+            const startX = Math.floor(GAME_WIDTH / (2 * CELL_SIZE)) * CELL_SIZE;
+            const startY = Math.floor(GAME_HEIGHT / (2 * CELL_SIZE)) * CELL_SIZE;
+            
+            for (let i = 0; i < INITIAL_SNAKE_LENGTH; i++) {
+                snake.push({
+                    x: startX - i * CELL_SIZE,
+                    y: startY
+                });
+            }
+            
+            direction = { x: CELL_SIZE, y: 0 };
+            nextDirection = { x: CELL_SIZE, y: 0 };
+            score = 0;
+            correctAnswers = 0;
+            lives = MAX_LIVES;
+            currentQuestionIndex = 0;
+            gameSpeed = 10;
+            
+            generateFood();
+            updateUI();
+            updateLivesDisplay();
+        }
+        
+        function generateFood() {
+            let newFood;
+            let foodOnSnake;
+            
+            do {
+                foodOnSnake = false;
+                newFood = {
+                    x: Math.floor(Math.random() * (GAME_WIDTH / CELL_SIZE)) * CELL_SIZE,
+                    y: Math.floor(Math.random() * (GAME_HEIGHT / CELL_SIZE)) * CELL_SIZE
+                };
+                
+                // Kiểm tra xem thức ăn có trùng với rắn không
+                for (const segment of snake) {
+                    if (segment.x === newFood.x && segment.y === newFood.y) {
+                        foodOnSnake = true;
+                        break;
+                    }
+                }
+            } while (foodOnSnake);
+            
+            food = newFood;
+        }
+        
+        function update() {
+            if (!gameActive) return;
+            
+            // Cập nhật hướng di chuyển
+            direction = { ...nextDirection };
+            
+            // Tính vị trí đầu mới
+            const head = { ...snake[0] };
+            head.x += direction.x;
+            head.y += direction.y;
+            
+            // Kiểm tra va chạm tường (đi xuyên tường)
+            if (head.x < 0) head.x = GAME_WIDTH - CELL_SIZE;
+            if (head.x >= GAME_WIDTH) head.x = 0;
+            if (head.y < 0) head.y = GAME_HEIGHT - CELL_SIZE;
+            if (head.y >= GAME_HEIGHT) head.y = 0;
+            
+            // Kiểm tra tự cắn
+            for (let i = 0; i < snake.length; i++) {
+                if (snake[i].x === head.x && snake[i].y === head.y) {
+                    loseLife();
+                    return;
+                }
+            }
+            
+            // Thêm đầu mới
+            snake.unshift(head);
+            
+            // Kiểm tra ăn thức ăn
+            if (head.x === food.x && head.y === food.y) {
+                // Tăng điểm
+                score += 10;
+                
+                // Hiển thị câu hỏi
+                showQuestion();
+                
+                // Không xóa đuôi (rắn dài thêm)
+                generateFood();
+                
+                // Cập nhật UI
+                updateUI();
+            } else {
+                // Xóa đuôi nếu không ăn thức ăn
+                snake.pop();
+            }
+            
+            // Vẽ game
+            draw();
+        }
+        
+        function loseLife() {
+            lives--;
+            updateLivesDisplay();
+            
+            if (lives <= 0) {
+                gameOver(false);
+            } else {
+                // Hiệu ứng mất mạng
+                document.querySelectorAll('.life')[MAX_LIVES - lives - 1].classList.add('lost');
+                
+                // Đặt lại rắn
+                const startX = Math.floor(GAME_WIDTH / (2 * CELL_SIZE)) * CELL_SIZE;
+                const startY = Math.floor(GAME_HEIGHT / (2 * CELL_SIZE)) * CELL_SIZE;
+                
+                snake = [];
+                for (let i = 0; i < INITIAL_SNAKE_LENGTH; i++) {
+                    snake.push({
+                        x: startX - i * CELL_SIZE,
+                        y: startY
+                    });
+                }
+                
+                direction = { x: CELL_SIZE, y: 0 };
+                nextDirection = { x: CELL_SIZE, y: 0 };
+                
+                // Tạm dừng game trong 1 giây
+                gameActive = false;
+                setTimeout(() => {
+                    if (lives > 0) gameActive = true;
+                }, 1000);
+            }
+        }
+        
+        function gameOver(isWin) {
+            gameActive = false;
+            
+            if (gameLoopId) {
+                clearInterval(gameLoopId);
+                gameLoopId = null;
+            }
+            
+            // Cập nhật thông số cuối
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('finalCorrect').textContent = `${correctAnswers}/10`;
+            document.getElementById('finalLength').textContent = snake.length;
+            document.getElementById('remainingLives').textContent = lives;
+            
+            // Cập nhật tiêu đề và lời khuyến khích
+            const title = document.getElementById('gameOverTitle');
+            const encouragement = document.getElementById('encouragementText');
+            
+            if (isWin) {
+                title.textContent = 'CHIẾN THẮNG!';
+                title.style.background = 'linear-gradient(90deg, #22c55e, #3b82f6)';
+                title.style.webkitBackgroundClip = 'text';
+                title.style.webkitTextFillColor = 'transparent';
+                
+                if (correctAnswers === 10) {
+                    encouragement.textContent = 'Xuất sắc! Bạn là chuyên gia lịch sử!';
+                } else if (correctAnswers >= 7) {
+                    encouragement.textContent = 'Giỏi lắm! Kiến thức rất vững!';
+                } else {
+                    encouragement.textContent = 'Hoàn thành tốt!';
+                }
+            } else {
+                title.textContent = 'CẦN ÔN TẬP THÊM!';
+                title.style.background = 'linear-gradient(90deg, #ef4444, #f97316)';
+                title.style.webkitBackgroundClip = 'text';
+                title.style.webkitTextFillColor = 'transparent';
+                
+                if (correctAnswers >= 7) {
+                    encouragement.textContent = 'Khá tốt! Hãy ôn tập thêm nhé!';
+                } else if (correctAnswers >= 4) {
+                    encouragement.textContent = 'Cố gắng hơn nữa!';
+                } else {
+                    encouragement.textContent = 'Đọc lại tài liệu và thử lại nhé!';
+                }
+            }
+            
+            // Hiển thị màn hình kết thúc
+            document.getElementById('gameOverModal').classList.add('active');
+        }
+        
+        // ========== XỬ LÝ CÂU HỎI ==========
+        function showQuestion() {
+            if (currentQuestionIndex >= QUESTIONS.length) {
+                // Đã trả lời hết câu hỏi
+                gameOver(true);
+                return;
+            }
+            
+            const question = QUESTIONS[currentQuestionIndex];
+            
+            // Cập nhật giao diện câu hỏi
+            document.getElementById('questionCounter').textContent = `Câu hỏi ${currentQuestionIndex + 1}/10`;
+            document.getElementById('questionText').textContent = question.question;
+            
+            // Tạo các lựa chọn
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.innerHTML = `<span class="option-letter">${option.charAt(0)}</span>${option.substring(3)}`;
+                
+                button.addEventListener('click', () => checkAnswer(index));
+                
+                // Thêm sự kiện cho phím số
+                button.addEventListener('keydown', (e) => {
+                    if (e.key >= '1' && e.key <= '4') {
+                        const num = parseInt(e.key) - 1;
+                        if (num === index) checkAnswer(index);
+                    }
+                });
+                
+                optionsContainer.appendChild(button);
+            });
+            
+            // Hiển thị cửa sổ câu hỏi
+            document.getElementById('questionModal').classList.add('active');
+            
+            // Tạm dừng game
+            gameActive = false;
+        }
+        
+        function checkAnswer(selectedIndex) {
+            const question = QUESTIONS[currentQuestionIndex];
+            const options = document.querySelectorAll('.option-btn');
+            const correctIndex = question.correct;
+            
+            // Vô hiệu hóa tất cả nút
+            options.forEach(btn => {
+                btn.disabled = true;
+                btn.style.cursor = 'default';
+            });
+            
+            // Đánh dấu đáp án đúng/sai
+            options.forEach((btn, index) => {
+                if (index === correctIndex) {
+                    btn.classList.add('correct');
+                } else if (index === selectedIndex && index !== correctIndex) {
+                    btn.classList.add('wrong');
+                }
+            });
+            
+            // Xử lý kết quả
+            if (selectedIndex === correctIndex) {
+                // Trả lời đúng
+                correctAnswers++;
+                score += 50; // Điểm thưởng
+                
+                // Rắn dài thêm 3 đoạn
+                for (let i = 0; i < 3; i++) {
+                    const tail = { ...snake[snake.length - 1] };
+                    snake.push(tail);
+                }
+                
+                // Tăng tốc độ
+                if (gameSpeed < 20) {
+                    gameSpeed += 1;
+                }
+            } else {
+                // Trả lời sai - mất 1 mạng
+                loseLife();
+                
+                // Nếu hết mạng thì kết thúc game
+                if (lives <= 0) {
+                    setTimeout(() => {
+                        document.getElementById('questionModal').classList.remove('active');
+                        gameOver(false);
+                    }, 1500);
+                    return;
+                }
+            }
+            
+            // Chuyển sang câu hỏi tiếp theo
+            currentQuestionIndex++;
+            
+            // Kiểm tra nếu đã trả lời đủ 10 câu
+            if (correctAnswers >= 10) {
+                setTimeout(() => {
+                    document.getElementById('questionModal').classList.remove('active');
+                    gameOver(true);
+                }, 1500);
+                return;
+            }
+            
+            // Đóng cửa sổ câu hỏi sau 1.5 giây
+            setTimeout(() => {
+                document.getElementById('questionModal').classList.remove('active');
+                gameActive = true;
+                updateUI();
+            }, 1500);
+        }
+        
+        // ========== XỬ LÝ ĐIỀU KHIỂN ==========
+        function handleKeyPress(e) {
+            if (!gameActive && e.key !== ' ' && e.key !== 'Enter') return;
+            
+            switch(e.key) {
+                case 'ArrowUp':
+                    if (direction.y === 0) nextDirection = { x: 0, y: -CELL_SIZE };
+                    break;
+                case 'ArrowDown':
+                    if (direction.y === 0) nextDirection = { x: 0, y: CELL_SIZE };
+                    break;
+                case 'ArrowLeft':
+                    if (direction.x === 0) nextDirection = { x: -CELL_SIZE, y: 0 };
+                    break;
+                case 'ArrowRight':
+                    if (direction.x === 0) nextDirection = { x: CELL_SIZE, y: 0 };
+                    break;
+                case ' ':
+                    // Tạm dừng/tiếp tục
+                    if (gameActive) {
+                        gameActive = false;
+                        document.getElementById('questionModal').classList.add('active');
+                    }
+                    break;
+                case 'Enter':
+                    if (!gameActive) startGame();
+                    break;
+                case 'r':
+                case 'R':
+                    restartGame();
+                    break;
+                // Chọn đáp án bằng số
+                case '1':
+                case '2':
+                case '3':
+                case '4':
+                    if (document.getElementById('questionModal').classList.contains('active')) {
+                        const selectedIndex = parseInt(e.key) - 1;
+                        checkAnswer(selectedIndex);
+                    }
+                    break;
+            }
+        }
+        
+        function handleMobileControl(dir) {
+            if (!gameActive) return;
+            
+            switch(dir) {
+                case 'up':
+                    if (direction.y === 0) nextDirection = { x: 0, y: -CELL_SIZE };
+                    break;
+                case 'down':
+                    if (direction.y === 0) nextDirection = { x: 0, y: CELL_SIZE };
+                    break;
+                case 'left':
+                    if (direction.x === 0) nextDirection = { x: -CELL_SIZE, y: 0 };
+                    break;
+                case 'right':
+                    if (direction.x === 0) nextDirection = { x: CELL_SIZE, y: 0 };
+                    break;
+            }
+        }
+        
+        // ========== HÀM ĐIỀU KHIỂN GAME ==========
+        function startGame() {
+            if (gameActive) return;
+            
+            resetGame();
+            gameActive = true;
+            
+            // Ẩn nút Bắt đầu
+            document.getElementById('startBtn').style.display = 'none';
+            
+            // Bắt đầu game loop
+            if (gameLoopId) clearInterval(gameLoopId);
+            gameLoopId = setInterval(update, 1000 / gameSpeed);
+        }
+        
+        function restartGame() {
+            // Đóng tất cả modal
+            document.getElementById('questionModal').classList.remove('active');
+            document.getElementById('gameOverModal').classList.remove('active');
+            
+            // Hiển thị lại nút Bắt đầu
+            document.getElementById('startBtn').style.display = 'flex';
+            
+            // Vẽ lại màn hình bắt đầu
+            drawStartScreen();
+            
+            // Dừng game loop cũ
+            if (gameLoopId) {
+                clearInterval(gameLoopId);
+                gameLoopId = null;
+            }
+            
+            gameActive = false;
+        }
+        
+        // ========== CẬP NHẬT UI ==========
+        function updateUI() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('correctCount').textContent = correctAnswers;
+            document.getElementById('snakeLength').textContent = snake.length;
+        }
+        
+        function updateLivesDisplay() {
+            const livesContainer = document.getElementById('livesContainer');
+            livesContainer.innerHTML = '';
+            
+            for (let i = 0; i < MAX_LIVES; i++) {
+                const life = document.createElement('div');
+                life.className = `life ${i >= lives ? 'lost' : ''}`;
+                life.textContent = '🥺';
+                livesContainer.appendChild(life);
+            }
+        }
+        
+        // ========== KHỞI ĐỘNG GAME ==========
+        window.onload = init;
+    </script>
+</body>
+</html>
